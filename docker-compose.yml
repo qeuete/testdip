@@ -1,0 +1,59 @@
+services:
+  mssql_db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: foodstore_db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: "Express"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./backup:/backup
+    expose:
+      - "1433"
+    networks:
+      - foodstore_net
+
+  api:
+    build:
+      context: .
+      dockerfile: APISportFoodStore/Dockerfile
+    container_name: foodstore_api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: "http://+:5191"
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__con: "Server=mssql_db,1433;Database=FoodStoreDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+      Email__Branding__SiteUrl: ${SITE_URL}
+    depends_on:
+      - mssql_db
+    expose:
+      - "5191"
+    networks:
+      - foodstore_net
+
+  web:
+    build:
+      context: .
+      dockerfile: WebAppSportFoodStore/Dockerfile
+    container_name: foodstore_web
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__con: "Server=mssql_db,1433;Database=FoodStoreDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+      Api__BaseUrl: "http://api:5191/api/"
+    ports:
+      - "80:8080"
+    depends_on:
+      - api
+    networks:
+      - foodstore_net
+
+volumes:
+  mssql_data:
+
+networks:
+  foodstore_net:
+    driver: bridge

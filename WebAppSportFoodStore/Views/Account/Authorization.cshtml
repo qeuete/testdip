@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Авторизация";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-lg border-0 rounded-4" style="max-width: 450px; width: 100%;">
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold" style="color: #2c3e50;">Вход в систему</h2>
+                <p class="text-muted small">Добро пожаловать обратно!</p>
+            </div>
+
+            <form asp-action="Authorization" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="username">Email или логин</label>
+                    <input type="text" name="username" class="form-control rounded-pill px-3"
+                           placeholder="ivanov@example.com" required />
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label fw-semibold" for="password">Пароль</label>
+                        <a asp-action="ForgotPassword" class="text-decoration-none small" style="color: #3498db;">Забыли?</a>
+                    </div>
+                    <input type="password" name="password" class="form-control rounded-pill px-3"
+                           placeholder="••••••••" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm mt-4">
+                    Войти
+                </button>
+            </form>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger mt-4 border-0 rounded-3 small">
+                    <ul class="mb-0">
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                    Нет аккаунта?
+                    <a asp-action="Register" class="fw-bold text-decoration-none text-primary">Создать профиль</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .form-control {
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.2);
+        }
+
+    .btn-primary {
+        background-color: #3498db;
+        border: none;
+        transition: transform 0.2s, background-color 0.2s;
+    }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+</style>

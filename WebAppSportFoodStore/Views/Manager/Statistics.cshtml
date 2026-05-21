@@ -1,0 +1,169 @@
+﻿@model WebAppSportFoodStore.Models.ManagerStatsVm
+@{
+    ViewData["Title"] = "Статистика доставки";
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .filters {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #e5e7eb;
+        display: flex;
+        align-items: flex-end;
+        gap: 15px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            color: #374151;
+            outline: none;
+        }
+
+    .btn-filter {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 9px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+
+        .btn-filter:hover {
+            background: #2563eb;
+        }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        background: #ffffff;
+        color: #1f2937;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid #e5e7eb;
+        text-align: center;
+    }
+
+        .card b {
+            display: block;
+            font-size: 1.5rem;
+            color: #3b82f6;
+        }
+
+    .chart {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        color: #111827;
+        margin-bottom: 20px;
+    }
+
+    h3 {
+        color: #374151;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+</style>
+
+<h2>Статистика доставки</h2>
+
+<form method="get" class="filters">
+    <div class="filter-group">
+        <label>От</label>
+        <input type="date" name="startDate" value="@Context.Request.Query["startDate"]" />
+    </div>
+    <div class="filter-group">
+        <label>До</label>
+        <input type="date" name="endDate" value="@Context.Request.Query["endDate"]" />
+    </div>
+    <button type="submit" class="btn-filter">Применить</button>
+    <a href="@Url.Action("Index")" style="color: #6b7280; font-size: 0.9rem; text-decoration: none; margin-bottom: 10px;">Сбросить</a>
+</form>
+
+<div class="grid">
+    <div class="card">Всего заказов <b>@Model.TotalOrders</b></div>
+    <div class="card">Завершено <b>@Model.CompletedOrders</b></div>
+    <div class="card">В процессе <b>@Model.InProgressOrders</b></div>
+</div>
+
+<div class="chart">
+    <h3>Заказы по статусам</h3>
+    <canvas id="statusChart"></canvas>
+</div>
+
+<div class="chart">
+    <h3>Завершённые заказы по курьерам</h3>
+    <canvas id="courierChart"></canvas>
+</div>
+
+<script>
+    const chartOptions = {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#4b5563' } } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { color: '#9ca3af' } },
+            x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+        }
+    };
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusLabels)),
+            datasets: [{
+                label: 'Количество',
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusCounts)),
+                backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                borderRadius: 6
+            }]
+        },
+        options: chartOptions
+    });
+
+    new Chart(document.getElementById('courierChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CourierNames)),
+            datasets: [{
+                label: 'Завершено заказов',
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CourierCompletedOrders)),
+                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                borderRadius: 6
+            }]
+        },
+        options: chartOptions
+    });
+</script>

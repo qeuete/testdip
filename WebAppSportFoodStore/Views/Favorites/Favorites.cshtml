@@ -1,0 +1,119 @@
+﻿@model IEnumerable<APISportFoodStore.Models.ProductDto>
+@using System.Security.Claims
+@using APISportFoodStore.Models
+
+@{
+    var currentUserId = User.FindFirst("UserId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    ViewData["Title"] = "Избранные товары";
+
+    var items = Model?.ToList() ?? new List<ProductDto>();
+}
+
+<div class="container py-4">
+    <h2 class="mb-4 text-center">Избранные товары</h2>
+
+    @if (!items.Any())
+    {
+        <div class="alert alert-info text-center">У вас нет избранных товаров.</div>
+    }
+    else
+    {
+        @* 1. Сетка в точности как в Каталоге (те же классы и отступы g-3) *@
+        <div id="grid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3">
+            @foreach (var p in items)
+            {
+                <div class="col">
+                    @await Html.PartialAsync("~/Views/Shared/ProductCard.cshtml", p)
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @* ВАЖНО: Вместо внешних файлов подключаем тот же скрипт, что и в Каталоге. 
+       Это гарантирует, что кнопка будет менять текст на "В корзине" без перезагрузки.
+    *@
+    <script>
+        (function () {
+            function normalizeQty(input) {
+                const min = parseInt(input.getAttribute('min') || '1', 10);
+                const maxAttr = input.getAttribute('max');
+                const max = maxAttr ? parseInt(maxAttr, 10) : Number.MAX_SAFE_INTEGER;
+                let val = (input.value || '').replace(/\D/g, '');
+                if (val === '') val = '1';
+                let num = parseInt(val, 10);
+                if (isNaN(num) || num < 1) num = 1;
+                if (num < min) num = min;
+                if (num > max) num = max;
+                input.value = String(num);
+                return num;
+            }
+
+            document.addEventListener('submit', async function (e) {
+                const form = e.target.closest('.add-to-cart-form');
+                if (!form) return;
+                e.preventDefault();
+
+                const btn = form.querySelector('button[type="submit"]');
+                const originalText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Добавляем...';
+
+                try {
+                    const resp = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: new FormData(form)
+                    });
+
+                    if (resp.status === 401) {
+                        window.location.href = '/Account/Authorization';
+                        return;
+                    }
+
+                    if (resp.ok) {
+                        btn.classList.remove('btn-primary');
+                        btn.classList.add('btn-outline-success', 'disabled');
+                        btn.textContent = 'В корзине';
+                        btn.disabled = true;
+                    } else {
+                        const msg = await resp.text();
+                        alert(msg || 'Ошибка');
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                    }
+                } catch (err) {
+                    alert('Ошибка сети');
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            });
+
+            document.addEventListener('click', async function (e) {
+                const btn = e.target.closest('.js-fav-toggle');
+                if (!btn) return;
+
+                const productId = btn.dataset.productId;
+                try {
+                    const form = new FormData();
+                    form.append('productId', productId);
+                    const resp = await fetch('/Favorites/Toggle', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: form
+                    });
+                    const data = await resp.json();
+
+                    if (!data.inFavorites) {
+                        const col = btn.closest('.col');
+                        col.style.opacity = '0.5';
+                        col.style.pointerEvents = 'none';
+                    }
+                } catch {
+                    alert('Ошибка');
+                }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,97 @@
+﻿@{
+    ViewData["Title"] = "Главная — MealExpress";
+}
+
+<section class="hero-section text-white text-center py-5">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-3">
+            Добро пожаловать в <span class="text-info">MealExpress</span>
+        </h1>
+
+        <p class="lead mb-4">
+            Сервис доставки готовых блюд. Вкусная, свежая еда,
+            приготовленная профессиональными поварами и доставленная прямо к вашей двери.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+
+            <a asp-controller="Catalog" asp-action="Catalog"
+               class="btn btn-danger btn-lg">
+                <i class="bi bi-list-ul me-2"></i>
+                Меню блюд
+            </a>
+
+            <a asp-controller="Favorites" asp-action="Favorites"
+               class="btn btn-outline-light btn-lg">
+                <i class="bi bi-heart me-2"></i>
+                Любимые блюда
+            </a>
+
+            <a asp-controller="Cart" asp-action="Cart"
+               class="btn btn-outline-light btn-lg">
+                <i class="bi bi-bag me-2"></i>
+                Корзина
+            </a>
+
+        </div>
+    </div>
+</section>
+
+
+<section class="features-section py-5 bg-light">
+    <div class="container">
+
+        <h2 class="text-center fw-bold mb-5">
+            Почему выбирают MealExpress
+        </h2>
+
+        <div class="row g-4 text-center">
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-truck fs-1 text-danger mb-3"></i>
+
+                    <h5 class="fw-bold mb-2">Быстрая доставка</h5>
+
+                    <p class="text-muted mb-0">
+                        Доставим горячие и свежие блюда
+                        максимально быстро прямо к вашей двери.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-egg-fried fs-1 text-warning mb-3"></i>
+
+                    <h5 class="fw-bold mb-2">Свежие ингредиенты</h5>
+
+                    <p class="text-muted mb-0">
+                        Все блюда готовятся из свежих и качественных продуктов.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-headset fs-1 text-success mb-3"></i>
+
+                    <h5 class="fw-bold mb-2">Поддержка 24/7</h5>
+
+                    <p class="text-muted mb-0">
+                        Наша команда всегда готова помочь с заказом
+                        и ответить на любые вопросы.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+

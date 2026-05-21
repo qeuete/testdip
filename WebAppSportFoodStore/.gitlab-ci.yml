@@ -1,0 +1,76 @@
+stages:
+  - validate
+  - test
+  - publish
+
+variables:
+  DOTNET_IMAGE: "mcr.microsoft.com/dotnet/sdk:8.0"
+
+
+ #задача 1 валидация
+validate-build:
+  stage: validate
+  image: $DOTNET_IMAGE
+  script:
+    - echo "Восстановление зависимостей и проверка сборки..."
+    - dotnet restore
+    - dotnet build --no-restore
+    - echo "Проект успешно собирается."
+  tags:
+    - docker-runner
+
+
+validate-lint:
+  stage: validate
+  image: $DOTNET_IMAGE
+  script:
+    - echo "Запуск линтера (dotnet format)..."
+    - dotnet format --verify-no-changes --verbosity diagnostic
+    - echo "Синтаксических ошибок не обнаружено."
+  tags:
+    - docker-runner
+
+#задача 2 тесты
+test-unit:
+  stage: test
+  image: $DOTNET_IMAGE
+  script:
+    - echo "Запуск тестов проекта MealExpress..."
+    - dotnet test --no-build --logger "trx;LogFileName=results.trx"
+
+  artifacts:
+    when: always
+    paths:
+      - "**/*.trx"
+    expire_in: 1 week
+  tags:
+    - docker-runner
+
+
+test-migrations:
+  stage: test
+  image: $DOTNET_IMAGE
+  script:
+    - echo "Проверка целостности миграций Entity Framework..."
+    - dotnet tool install --global dotnet-ef
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+    - dotnet ef migrations list
+    - echo "Миграции корректны."
+  tags:
+    - docker-runner
+
+
+publish-app:
+  stage: publish
+  image: $DOTNET_IMAGE
+  script:
+    - echo "Публикация проекта..."
+    - dotnet publish -c Release -o ./output
+  environment:
+    name: production
+    url: http://localhost:5121/
+  artifacts:
+    paths:
+      - ./output/
+  tags:
+    - docker-runner

@@ -1,0 +1,115 @@
+﻿@using APISportFoodStore.Models
+@model List<APISportFoodStore.Models.Order>
+@{
+    ViewData["Title"] = "Панель менеджера";
+    var couriers = ViewBag.Couriers as List<User> ?? new List<User>();
+}
+
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4">Управление заказами (Менеджер)</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Клиент</th>
+                            <th>Адрес доставки</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Курьер</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            var currentUser = ((List<User>)ViewBag.Users).FirstOrDefault(u => u.IdUser == order.UserId);
+                            var currentStatus = ((List<OrderStatus>)ViewBag.Statuses).FirstOrDefault(s => s.IdOrderStatus == order.OrderStatusId);
+
+                            <tr>
+                                <td><strong>#@order.IdOrder</strong></td>
+                                <td>@currentUser?.Name</td>
+                                <td class="small">
+                                    @if (order.UserAddress != null)
+                                    {
+                                        <div class="text-dark">
+                                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                                            <strong>@order.UserAddress.City</strong>,
+                                            @order.UserAddress.Street, д. @order.UserAddress.House
+                                            @if (!string.IsNullOrEmpty(order.UserAddress.Apartament))
+                                            {
+                                                <span>, кв. @order.UserAddress.Apartament</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                            Объект адреса пуст (ID: @order.AddressId)
+                                        </span>
+                                    }
+                                </td>
+                                <td>@order.TotalAmount.ToString("N2") ₽</td>
+                                <td>
+                                    <span class="badge bg-info text-dark">@currentStatus?.Name</span>
+                                </td>
+                                <td>
+                                    <select class="form-select form-select-sm courier-select" data-order-id="@order.IdOrder">
+                                        <option value="">-- Выбрать курьера --</option>
+                                        @foreach (var courier in couriers)
+                                        {
+                                            <option value="@courier.IdUser" selected="@(order.CourierId == courier.IdUser)">
+                                                @courier.Name
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm assign-btn" data-order-id="@order.IdOrder">
+                                        Назначить
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.assign-btn').on('click', function() {
+                const orderId = $(this).data('order-id');
+                const courierId = $(`.courier-select[data-order-id="${orderId}"]`).val();
+
+                if (!courierId) {
+                    alert('Пожалуйста, выберите курьера из списка');
+                    return;
+                }
+
+                const btn = $(this);
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+
+                $.post('/Manager/AssignCourier', {
+                    orderId: orderId,
+                    courierId: parseInt(courierId)
+                })
+                .done(() => {
+                    alert('Курьер успешно назначен!');
+                    location.reload(); 
+                })
+                .fail(xhr => {
+                    alert('Ошибка: ' + xhr.responseText);
+                    btn.prop('disabled', false).text('Назначить');
+                });
+            });
+        });
+    </script>
+}
